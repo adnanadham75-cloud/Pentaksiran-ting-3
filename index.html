@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Penyiasat Tatabahasa · Dunia Anime</title>
+<meta name="claude:search" content="Permainan 2D gaya anime untuk penilaian tatabahasa Bahasa Melayu Tingkatan 3. Murid melalui pintu misi kata tugas dan kata kerja, dan guru melihat laporan penguasaan setiap murid.">
+<style>
+:root { color-scheme: light; --bg:#f4f1ea; --surface:#fff; --ink:#1f2430; --muted:#6b7280; --accent:#1d4ed8; --ok:#15803d; --bad:#b91c1c; --gold:#b45309; --line:#d6d3cb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#161a22; --surface:#1f2530; --ink:#e8eaf0; --muted:#9aa3b2; --accent:#60a5fa; --ok:#4ade80; --bad:#f87171; --gold:#fbbf24; --line:#343c4b; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#161a22; --surface:#1f2530; --ink:#e8eaf0; --muted:#9aa3b2; --accent:#60a5fa; --ok:#4ade80; --bad:#f87171; --gold:#fbbf24; --line:#343c4b; }
+:root { box-sizing:border-box; padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
+*, *::before, *::after { box-sizing:inherit; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; min-height:100vh; }
+.wrap { max-width:680px; margin:0 auto; padding:12px; }
+h1 { font-size:1.35rem; margin:6px 0 4px; } h2 { font-size:1.1rem; margin:0 0 6px; } h3 { font-size:1rem; margin:14px 0 6px; }
+.sub { color:var(--muted); font-size:.9rem; margin:0 0 10px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+label { display:block; font-weight:600; margin-bottom:5px; }
+input[type=text], select { width:100%; padding:10px; font:inherit; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); margin-bottom:10px; }
+.btn { appearance:none; border:0; border-radius:10px; padding:11px 14px; font:inherit; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; width:100%; }
+.btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
+.btn:disabled { opacity:.45; cursor:default; }
+.ralat { color:var(--bad); font-size:.9rem; min-height:1.2em; margin:6px 0 0; }
+.hud { display:flex; justify-content:space-between; gap:8px; font-size:.88rem; margin-bottom:6px; font-weight:600; }
+canvas { width:100%; height:auto; display:block; border-radius:16px; border:1px solid var(--line); touch-action:none; box-shadow:0 8px 24px rgba(20,30,60,.25); }
+.kawal { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px; user-select:none; }
+.pad { display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(3,56px); gap:6px; }
+.pad button { font-size:1.3rem; }
+.pad .atas { grid-area:1/2; } .pad .kiri { grid-area:2/1; } .pad .kanan { grid-area:2/3; } .pad .bawah { grid-area:3/2; }
+.aksi button { width:auto; min-width:92px; height:56px; font-size:1.1rem; }
+.kawal button { padding:0; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); touch-action:none; }
+.arah { font-size:.9rem; color:var(--muted); margin:6px 2px 0; min-height:1.3em; }
+.modal { position:fixed; inset:0; background:rgba(10,14,22,.55); display:flex; align-items:center; justify-content:center; padding:12px; z-index:10; }
+.kotak { background:var(--surface); border-radius:16px; padding:16px; width:100%; max-width:520px; max-height:92vh; overflow:auto; }
+.jenis { display:inline-block; font-size:.75rem; padding:2px 9px; border-radius:99px; color:var(--gold); border:1px solid var(--gold); margin-bottom:6px; }
+.soalan { font-size:1.05rem; line-height:1.65; padding:11px; border-radius:10px; background:var(--bg); border-left:4px solid var(--gold); margin:0 0 10px; }
+.opts { display:grid; gap:8px; }
+.opt, .tok, .tile { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; text-align:left; }
+.tok { display:inline-block; margin:3px; padding:6px 9px; }
+.pilih { border-color:var(--accent) !important; background:color-mix(in srgb, var(--accent) 14%, var(--surface)) !important; }
+.ruang { min-height:48px; border:1px dashed var(--line); border-radius:10px; padding:6px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.pool { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.mesej { min-height:1.3em; font-size:.92rem; margin:8px 0 0; }
+.mesej.bad { color:var(--bad); } .mesej.ok { color:var(--ok); }
+.penjelasan { margin-top:8px; padding:10px; border-radius:10px; background:var(--bg); font-size:.92rem; }
+.row { display:flex; gap:8px; margin-top:10px; } .row > * { flex:1; }
+.ringkas { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin:8px 0; }
+.ringkas > div { background:var(--bg); border-radius:10px; padding:8px 4px; font-size:.75rem; color:var(--muted); }
+.ringkas span { display:block; font-size:1.05rem; font-weight:700; color:var(--ink); }
+table { width:100%; border-collapse:collapse; font-size:.84rem; }
+td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.ok-t { color:var(--ok); font-weight:600; } .bad-t { color:var(--bad); font-weight:600; }
+.senarai { list-style:none; padding:0; margin:0; } .senarai li { border-bottom:1px solid var(--line); }
+.senarai button { width:100%; text-align:left; background:none; border:0; color:var(--ink); font:inherit; padding:9px 3px; cursor:pointer; }
+.status { font-size:.88rem; padding:8px 10px; border-radius:10px; background:var(--bg); margin-bottom:10px; }
+#s-dunia, .kawal, .pad, .aksi, canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.pad button:focus, .kawal button:focus { outline:none; }
+.hero { position:relative; overflow:hidden; text-align:center; border-radius:20px; padding:18px 16px 16px; margin-bottom:12px;
+  background: radial-gradient(circle at 78% 18%, rgba(255,246,200,.95) 0 14%, rgba(255,246,200,0) 34%), linear-gradient(180deg,#4fa8f0 0%,#a9dcff 58%,#ffe3b8 100%);
+  box-shadow: 0 10px 28px rgba(30,60,120,.25); }
+.hero .sinar { position:absolute; inset:0; background: repeating-linear-gradient(105deg, rgba(255,255,255,.08) 0 18px, rgba(255,255,255,0) 18px 42px); pointer-events:none; }
+.hero canvas { position:relative; display:block; margin:0 auto; width:100%; max-width:260px; height:auto; border:none; box-shadow:none; background:transparent; }
+.hero h1 { position:relative; color:#fff; font-size:1.6rem; letter-spacing:.5px; margin:4px 0 0; text-shadow:0 2px 0 #1e40af, 0 0 18px rgba(255,255,255,.7); }
+.hero .tag { position:relative; color:#1e3a8a; font-weight:700; margin:4px 0 6px; font-size:.9rem; }
+.hero .hero-sub { position:relative; color:#1f2a44; margin:0; font-size:.88rem; }
+.kad-menu { border-radius:16px; box-shadow:0 6px 18px rgba(20,30,60,.12); }
+.kad-menu input[type=text], .kad-menu select { border-radius:12px; padding:11px 12px; background:#ffffff; color:#000000; border:1px solid #c8c3b8; font-size:1rem; }
+.kad-menu label { color:#000000; }
+.kad-menu select option { color:#000000; }
+.kad-menu input[type=text]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.besar { font-size:1.1rem; padding:14px; border-radius:14px; background:linear-gradient(180deg,#60a5fa,#2563eb); box-shadow:0 6px 14px rgba(37,99,235,.35); margin-top:8px; letter-spacing:.3px; }
+.btn.besar:active { transform:translateY(1px); }
+.cara { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:.9rem; }
+.cara div { background:var(--bg); border-radius:12px; padding:8px 10px; display:flex; align-items:center; gap:8px; }
+.cara span { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:3px 7px; font-weight:700; font-size:.8rem; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="s-mula">
+  <div class="hero">
+    <div class="sinar"></div>
+    <canvas id="pratonton" width="260" height="230"></canvas>
+    <h1>Penyiasat Tatabahasa</h1>
+    <p class="tag">✦ Dunia Anime · Tingkatan 3 ✦</p>
+    <p class="sub hero-sub">Bantu watak anda melalui taman senja, kalahkan penjahat dan lalu sepuluh pintu misi tatabahasa.</p>
+  </div>
+  <div class="card kad-menu">
+    <h3 style="margin-top:0">Mula bermain</h3>
+    <label for="nama">Nama murid</label>
+    <input type="text" id="nama" maxlength="40" placeholder="Contoh: Aisyah">
+    <label for="kelas">Kelas</label>
+    <select id="kelas">
+      <option value="">-- Pilih kelas --</option>
+      <option value="3 Amanah">3 Amanah</option>
+      <option value="3 Bestari">3 Bestari</option>
+      <option value="3 Cemerlang">3 Cemerlang</option>
+      <option value="3 Dedikasi">3 Dedikasi</option>
+      <option value="3 Efektif">3 Efektif</option>
+    </select>
+    <h3>Sesuaikan watak</h3>
+    <div id="sesuai"></div>
+    <button class="btn besar" id="btn-mula">▶ Masuk dunia</button>
+    <p class="ralat" id="ralat"></p>
+  </div>
+  <div class="card kad-menu">
+    <h3 style="margin-top:0">Cara bermain</h3>
+    <div class="cara">
+      <div><span>◀ ▶</span>Bergerak</div>
+      <div><span>▲ / Ruang</span>Melompat</div>
+      <div><span>▼</span>Menunduk</div>
+      <div><span>X / F</span>Bola api</div>
+    </div>
+  </div>
+  <div class="card kad-menu" style="text-align:center">
+    <button class="btn ghost" id="btn-guru">📋 Buka laporan guru</button>
+  </div>
+</section>
+
+<section id="s-dunia" hidden>
+  <div class="hud"><span id="h-nama"></span><span id="h-kemajuan"></span></div>
+  <canvas id="kanvas" width="640" height="380"></canvas>
+  <div class="kawal">
+    <div class="pad">
+      <button id="k-lompat" class="atas" aria-label="Lompat">▲</button>
+      <button id="k-kiri" class="kiri" aria-label="Kiri">◀</button>
+      <button id="k-kanan" class="kanan" aria-label="Kanan">▶</button>
+      <button id="k-bawah" class="bawah" aria-label="Tunduk">▼</button>
+    </div>
+    <div class="aksi"><button id="k-api" class="btn" aria-label="Bola api">🔥 Api</button></div>
+  </div>
+  <p class="arah" id="arah"></p>
+</section>
+
+<section id="s-laporan" hidden>
+  <div id="status-simpan" class="status"></div>
+  <div id="laporan-murid"></div>
+  <button class="btn" id="btn-semula">Masuk dunia semula</button>
+</section>
+
+<section id="s-guru" hidden>
+  <h1>Laporan Guru</h1>
+  <p class="sub" id="guru-info">Memuatkan...</p>
+  <div class="card">
+    <label for="tapis-kelas">Tapis mengikut kelas</label>
+    <select id="tapis-kelas"></select>
+    <ul class="senarai" id="senarai-murid"></ul>
+  </div>
+  <div id="laporan-guru"></div>
+  <button class="btn ghost" id="btn-tutup-guru">Kembali</button>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="kotak" id="kotak"></div>
+</div>
+</div>
+
+<script>
+// ---------- Data tugasan (sama dengan versi penilaian) ----------
+const TUGAS = [
+  { no:1, sp:"5.1.3", jenis:"Pilih", tag:"Kata hubung pertentangan", soalan:"Dia rajin belajar setiap malam, ____ keputusannya masih kurang memuaskan.", pilihan:["tetapi","dan","lalu","kerana"], betul:0, petunjuk:"Ayat ini menunjukkan dua idea yang bertentangan.", penjelasan:"Tetapi ialah kata hubung pertentangan. 'Dan' menambah maklumat dan 'kerana' menunjukkan sebab." },
+  { no:2, sp:"5.1.3", jenis:"Pilih", tag:"Kata sendi nama lokasi", soalan:"Beg sekolah itu diletakkan ____ atas meja guru.", pilihan:["di","ke","dari","pada"], betul:0, petunjuk:"Kata sendi ini menunjukkan kedudukan tetap sesuatu benda.", penjelasan:"Di ialah kata sendi nama lokasi. 'Ke' menunjukkan arah dan 'dari' menunjukkan asal." },
+  { no:3, sp:"5.1.3", jenis:"Kesan", tag:"Kata hubung tidak baku", ayat:"Adik tidur awal karena hari hujan.", salah:"karena", betulkan:"kerana", jawapan:"karena", petunjuk:"Cari kata hubung sebab yang tidak tercatat dalam ejaan baku.", penjelasan:"Bentuk baku ialah 'kerana'. 'Karena' ialah bentuk tidak baku." },
+  { no:4, sp:"5.1.3", jenis:"Susun", tag:"Susunan ayat dengan kata sendi", tiles:["Kami","bermain","di","padang","sekolah","petang","tadi."], jawapan:"Kami bermain di padang sekolah petang tadi.", petunjuk:"Mulakan dengan subjek. Kata sendi 'di' diikuti kata nama tempat.", penjelasan:"Subjek, kata kerja, kata sendi dengan tempatnya, kemudian keterangan masa." },
+  { no:5, sp:"5.1.4", jenis:"Pilih", tag:"Ayat pasif (di-)", soalan:"Surat jemputan itu ____ oleh ayah semalam.", pilihan:["ditulis","menulis","tulis","penulisan"], betul:0, petunjuk:"Subjek 'surat' menerima tindakan. Gunakan bentuk pasif.", penjelasan:"Ditulis ialah bentuk pasif. 'Menulis' ialah bentuk aktif." },
+  { no:6, sp:"5.1.4", jenis:"Pilih", tag:"Akhiran -i pada kata kerja", soalan:"Pelajar itu berjaya ____ pertandingan syarahan peringkat sekolah.", pilihan:["memenangi","memenangkan","menang","kemenangan"], betul:0, petunjuk:"Akhiran -i digunakan apabila kata kerja diikuti objek yang dikenai perbuatan.", penjelasan:"Memenangi ialah bentuk betul kerana pertandingan ialah objek yang dimenangi." },
+  { no:7, sp:"5.1.4", jenis:"Kesan", tag:"Kata kerja tanpa awalan me-", ayat:"Kami baca buku cerita di perpustakaan semalam.", salah:"baca", betulkan:"membaca", jawapan:"baca", petunjuk:"Kata kerja aktif dalam ayat ini perlukan awalan.", penjelasan:"Kata kerja aktif yang diikuti objek memerlukan awalan me-, jadi 'baca' sepatutnya 'membaca'." },
+  { no:8, sp:"5.1.4", jenis:"Susun", tag:"Susunan ayat pasif", tiles:["Bola","itu","ditendang","oleh","Hakim","dengan","kuat."], jawapan:"Bola itu ditendang oleh Hakim dengan kuat.", petunjuk:"Subjek ialah 'bola'. Bentuk pasif diikuti 'oleh' dan pelaku.", penjelasan:"Subjek, kata kerja pasif, 'oleh' diikuti pelaku, dan keterangan cara." },
+  { no:9, sp:"5.1.3", jenis:"Pilih", tag:"Kata sendi arah", soalan:"Dia pergi ____ sekolah dengan basikal setiap pagi.", pilihan:["ke","di","dari","pada"], betul:0, petunjuk:"Kata sendi ini menunjukkan arah tujuan sesuatu pergerakan.", penjelasan:"Ke ialah kata arah yang menunjukkan tujuan pergerakan. 'Di' menunjukkan lokasi tetap, 'dari' menunjukkan asal dan 'pada' tidak sesuai di sini." },
+  { no:10, sp:"5.1.4", jenis:"Kesan", tag:"Kata kerja pasif salah bentuk", ayat:"Saya dibaca buku itu di rumah.", salah:"dibaca", betulkan:"membaca", jawapan:"dibaca", petunjuk:"Perhatikan bentuk kata kerja selepas 'Saya' yang melakukan perbuatan.", penjelasan:"Subjek 'saya' melakukan perbuatan, jadi kata kerja aktif 'membaca' digunakan. 'Dibaca' ialah bentuk pasif dan tidak sesuai di sini." }
+];
+const MAKS_SP = 10, MAKS_JUMLAH = 20, LULUS_SP = 8, TAHAP_SP = ["5.1.3","5.1.4"];
+const KUNCI_LOCAL = "anime-peranti";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const tanpaMasa = (p, ms = 10000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("masa tamat")), ms))]);
+const tahapDari = m => m >= 17 ? "Cemerlang" : m >= 10 ? "Sederhana" : "Lemah";
+const kocok = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const bersih = s => s.replace(/[.,]/g, "");
+
+let S = {}, DB = null, UID = null, sambungan = null, dataAkhir = null, rekodGuru = [];
+
+function tunjuk(id) {
+  ["s-mula","s-dunia","s-laporan","s-guru"].forEach(x => $(x).hidden = x !== id);
+  window.scrollTo(0, 0);
+}
+
+function sambung() {
+  if (!sambungan) {
+    sambungan = (async () => {
+      try {
+        if (typeof claude === "undefined") return;
+        const [db, user] = await Promise.all([tanpaMasa(claude.use("db")), tanpaMasa(claude.use("user"))]);
+        DB = db || null;
+        if (user) { try { UID = await tanpaMasa(user.id()); } catch (e) { UID = null; } }
+      } catch (e) { DB = null; UID = null; }
+    })();
+  }
+  return sambungan;
+}
+
+// ---------- Dunia ----------
+const W = 640, H = 380;
+const WORLD_W = 4000, GY = 300;
+const PW = 24, PH = 42;                 // saiz fizik watak
+const GRAV = 0.55, LOMPAT = -11, LAJU = 3.6;
+const CANVAS = $("kanvas"); let CTX = CANVAS.getContext("2d");
+const LANTAI = { x: 0, y: GY, w: WORLD_W, h: 80 };
+const PLATFORM = [
+  { x:180, y:200, w:120, h:16 }, { x:560, y:195, w:120, h:16 }, { x:940, y:210, w:110, h:16 },
+  { x:1320, y:190, w:130, h:16 }, { x:1700, y:200, w:110, h:16 }, { x:2080, y:195, w:120, h:16 },
+  { x:2460, y:210, w:120, h:16 }, { x:2840, y:195, w:130, h:16 }
+];
+const PINTU = TUGAS.map((t, i) => ({ i, x: 420 + i * 360, y: GY - 100, w: 58, h: 100 }));
+const POKOK = [120, 500, 880, 1260, 1640, 2020, 2400, 2780, 3160, 3540, 3900];
+const BUNGA = Array.from({ length: 70 }, (_, k) => ({ x: (k * 97) % WORLD_W, w: (k * 37) % 5 }));
+
+const QBLOK = [[300,150],[640,140],[980,150],[1320,140],[1660,150],[2000,140],[2340,150],[2680,140]].map(([x, y]) => ({ x, y, w: 24, h: 24, isQ: true }));
+const MUSUH_TANAH = [260,470,690,900,1150,1400,1650,1900,2150,2400,2650,2900,3150].map((x, i) => ({ x, y: GY - 26, w: 28, h: 26, dir: -1, jenis: i % 2 === 0 ? "hijau" : "merah", langkah: 0 }));
+const MUSUH_TERBANG = [{x:600,y:110,fasa:0},{x:1300,y:150,fasa:1.5},{x:2050,y:105,fasa:3},{x:2700,y:140,fasa:4.2}].map(m => ({ ...m, vx: -1.4, yy: m.y }));
+
+function mulaDunia() {
+  S.kematian = S.kematian || 0;
+  S.pintu = PINTU.map((p, i) => ({ ...p, selesai: S.hasilMisi.some(h => h.pintu === i) }));
+  S.kiri = S.kanan = S.bawah = S.lompat = S.tembak = false;
+  S.nyawa = 3; S.kebal = 0; S.api = false; S.besar = false; S.tembakCd = 0;
+  S.peluru = []; S.item = []; S.zarah = []; S.kamera = 0; S.langkah = 0; S.t = 0; S.mati = false;
+  S.arah = 1; S.vx = 0; S.vy = 0; S.atas = false; S.vyPre = 0; S.bawahSebelum = 0;
+  S.qblok = QBLOK.map(q => ({ ...q, used: false }));
+  S.jamur = 0;
+  S.walker = MUSUH_TANAH.map(m => ({ ...m, hidup: true, mati: 0, langkah: 0 }));
+  S.burung = MUSUH_TERBANG.map(m => ({ ...m, hidup: true, mati: 0 }));
+  S.mula = S.mula || Date.now();
+  respawn();
+  S.kebal = 0;
+  kemaskiniHud();
+  if (!S.raf) S.raf = requestAnimationFrame(gelung);
+}
+
+function kemaskiniHud() {
+  const siap = S.pintu.filter(p => p.selesai).length;
+  $("h-nama").textContent = S.nama + " · " + S.kelas;
+  $("h-kemajuan").textContent = `Pintu ${siap}/${TUGAS.length} · Mata ${S.hasilMisi.reduce((a, b) => a + b.mata, 0)}`;
+  const seterusnya = S.pintu.find(p => !p.selesai);
+  $("arah").textContent = seterusnya ? `Pergi ke Pintu ${seterusnya.i + 1} (SP ${TUGAS[seterusnya.i].sp}).` : "";
+}
+
+function pintuBerkunci(p) { return p.i > 0 && !S.pintu[p.i - 1].selesai; }
+
+function gelung() {
+  if (!S.modalAktif) kemas();
+  lukis();
+  S.raf = requestAnimationFrame(gelung);
+}
+
+function kemas() {
+  if (S.mati) return;
+  const hb = hitbox();
+  // kekalkan kedudukan kaki apabila saiz berubah (besar, kecil atau menunduk)
+  if (S.hbH !== undefined && hb.h !== S.hbH) S.py -= (hb.h - S.hbH);
+  S.hbH = hb.h;
+  S.t++;
+  bacaKawalan();
+  S.vx = 0;
+  const laju = S.besar ? LAJU * 1.35 : LAJU;
+  if (S.kiri) S.vx = -laju;
+  if (S.kanan) S.vx = laju;
+  if (S.bawah) S.vx *= 0.4;
+  if (S.vx !== 0) S.arah = Math.sign(S.vx);
+  if (S.lompat && S.atas && !S.bawah) { S.vy = S.besar ? LOMPAT * 1.15 : LOMPAT; S.atas = false; S.zarah.push(...zarahLompat()); }
+  S.vy += GRAV;
+  if (S.vy > 12) S.vy = 12;
+  S.vyPre = S.vy;
+
+  S.px += S.vx;
+  S.px = Math.max(0, Math.min(WORLD_W - hb.w, S.px));
+  for (const p of platform()) {
+    if (overlap(S.px, S.py, hb.w, hb.h, p.x, p.y, p.w, p.h)) {
+      if (S.vx > 0) S.px = p.x - hb.w; else if (S.vx < 0) S.px = p.x + p.w;
+    }
+  }
+  const bawahSebelum = S.py + hb.h, kepalaSebelum = S.py;
+  S.py += S.vy;
+  S.atas = false;
+  for (const p of platform()) {
+    if (!overlap(S.px, S.py, hb.w, hb.h, p.x, p.y, p.w, p.h)) continue;
+    if (S.vy > 0 && bawahSebelum <= p.y + 1) { S.py = p.y - hb.h; S.vy = 0; S.atas = true; }
+    else if (S.vy < 0) {
+      S.py = p.y + p.h; S.vy = 0;
+      if (p.isQ && !p.used && kepalaSebelum >= p.y + p.h - 1) { p.used = true; spawnItem(p); }
+    }
+  }
+  S.bawahSebelum = bawahSebelum;
+  if (S.py > 600) { hilangNyawa(true); return; }
+  S.langkah += Math.abs(S.vx) * 0.12;
+  if (S.tembakCd > 0) S.tembakCd--;
+  if (S.kebal > 0) S.kebal--;
+  if (S.tembak && S.api && S.tembakCd <= 0) tembak();
+  kemasItem(hb);
+  kemasWalker(hb);
+  kemasBurung(hb);
+  kemasPeluru();
+  if (S.mati || S.modalAktif) return;
+
+  for (const p of S.pintu) {
+    const dekat = S.px + PW > p.x && S.px < p.x + p.w + 10;
+    if (dekat && !p.selesai && !pintuBerkunci(p)) { bukaMisi(p.i); break; }
+  }
+}
+
+
+
+function platform() { return [LANTAI, ...PLATFORM, ...(S.qblok || [])]; }
+function overlap(ax, ay, aw, ah, bx, by, bw, bh) { return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+
+// ---------- Lukisan ----------
+
+
+function lukisLangit(cam) {
+  const g = CTX.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#5ab4f5"); g.addColorStop(0.55, "#bfe6ff"); g.addColorStop(1, "#ffe9c4");
+  CTX.fillStyle = g; CTX.fillRect(0, 0, W, H);
+  // matahari dan cahaya lembut
+  const sun = CTX.createRadialGradient(520, 70, 6, 520, 70, 150);
+  sun.addColorStop(0, "rgba(255,250,225,1)"); sun.addColorStop(0.3, "rgba(255,240,190,.55)"); sun.addColorStop(1, "rgba(255,240,190,0)");
+  CTX.fillStyle = sun; CTX.fillRect(0, 0, W, H);
+  // awan anime
+  for (let k = 0; k < 9; k++) {
+    const x = ((k * 190 - cam * 0.18) % (W + 260) + (W + 260)) % (W + 260) - 120;
+    const y = 36 + (k % 4) * 30;
+    awan(x, y, 1 + (k % 3) * 0.2);
+  }
+}
+
+function awan(x, y, s) {
+  CTX.save(); CTX.translate(x, y); CTX.scale(s, s);
+  CTX.fillStyle = "rgba(120,160,210,.25)";
+  CTX.beginPath(); CTX.ellipse(4, 14, 64, 12, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.fillStyle = "rgba(255,255,255,.95)";
+  CTX.beginPath();
+  CTX.arc(0, 0, 18, 0, Math.PI * 2); CTX.arc(22, -8, 24, 0, Math.PI * 2);
+  CTX.arc(48, 0, 18, 0, Math.PI * 2); CTX.fill();
+  CTX.fillRect(-18, 0, 84, 16);
+  CTX.restore();
+}
+
+function gunungan(cam, faktor, warna, pangkal, amp, benih) {
+  CTX.beginPath();
+  CTX.moveTo(-10, H);
+  for (let x = -10; x <= W + 10; x += 12) {
+    const dunia = x + cam * faktor;
+    const y = pangkal - amp * (0.55 + 0.45 * Math.sin(dunia * 0.011 + benih)) - amp * 0.35 * Math.sin(dunia * 0.029 + benih * 2);
+    CTX.lineTo(x, y);
+  }
+  CTX.lineTo(W + 10, H); CTX.closePath();
+  CTX.fillStyle = warna; CTX.fill();
+}
+
+function lukisLatarJauh(cam) {
+  gunungan(cam, 0.15, "rgba(150,170,230,.75)", 210, 110, 1.3);
+  gunungan(cam, 0.25, "rgba(110,140,200,.85)", 240, 80, 4.1);
+}
+
+function lukisLatarDekat(cam) {
+  // bukit hijau dengan kabus
+  gunungan(cam, 0.45, "#7fc98a", 275, 40, 2.2);
+  // pokok silhuet bayangan
+  for (let k = 0; k < 14; k++) {
+    const dunia = k * 140;
+    const x = dunia - cam * 0.6;
+    if (x < -60 || x > W + 60) continue;
+    pokokSilhuet(x, 282, 0.9 + (k % 3) * 0.15);
+  }
+}
+
+function pokokSilhuet(x, y, s) {
+  CTX.save(); CTX.translate(x, y); CTX.scale(s, s);
+  CTX.fillStyle = "rgba(60,110,80,.55)";
+  CTX.fillRect(-2, 0, 4, 20);
+  CTX.beginPath(); CTX.arc(0, -6, 14, 0, Math.PI * 2); CTX.arc(-9, 0, 10, 0, Math.PI * 2); CTX.arc(9, 0, 10, 0, Math.PI * 2); CTX.fill();
+  CTX.restore();
+}
+
+function lukisTanah() {
+  const x0 = LANTAI.x, w = LANTAI.w;
+  // tanah dengan batu kecil
+  const tanah = CTX.createLinearGradient(0, GY + 14, 0, GY + 80);
+  tanah.addColorStop(0, "#b9824f"); tanah.addColorStop(1, "#6b4426");
+  CTX.fillStyle = tanah; CTX.fillRect(x0, GY + 14, w, 80);
+  for (let k = 0; k < 200; k++) {
+    const x = x0 + ((k * 73) % w);
+    const y = GY + 26 + ((k * 31) % 50);
+    CTX.fillStyle = k % 2 ? "rgba(90,55,30,.35)" : "rgba(230,190,140,.25)";
+    CTX.beginPath(); CTX.ellipse(x, y, 3 + (k % 4), 2 + (k % 2), 0, 0, Math.PI * 2); CTX.fill();
+  }
+  // rumput atas dengan bunga
+  const rumput = CTX.createLinearGradient(0, GY, 0, GY + 16);
+  rumput.addColorStop(0, "#9be36b"); rumput.addColorStop(1, "#3fa34d");
+  CTX.fillStyle = rumput; CTX.fillRect(x0, GY, w, 16);
+  CTX.fillStyle = "rgba(255,255,255,.45)"; CTX.fillRect(x0, GY, w, 2);
+  BUNGA.forEach(b => {
+    const x = x0 + b.x;
+    CTX.fillStyle = ["#ffffff","#fde68a","#fca5a5","#c4b5fd"][b.w % 4];
+    CTX.beginPath(); CTX.arc(x, GY + 4, 2.2, 0, Math.PI * 2); CTX.fill();
+  });
+  // bayang lantai di bawah permukaan
+  CTX.fillStyle = "rgba(0,0,0,.12)"; CTX.fillRect(x0, GY + 14, w, 3);
+}
+
+function lukisPlatform() {
+  PLATFORM.forEach(p => {
+    // bayang lembut di bawah
+    bayang(p.x + p.w / 2, p.y + p.h + 10, p.w * 0.42, 9, 0.35);
+    // papan kayu
+    const g = CTX.createLinearGradient(0, p.y, 0, p.y + p.h);
+    g.addColorStop(0, "#f0c17a"); g.addColorStop(1, "#b07536");
+    CTX.fillStyle = g; roundRect(p.x, p.y, p.w, p.h, 5); CTX.fill();
+    CTX.strokeStyle = "rgba(90,50,20,.55)"; CTX.lineWidth = 1.2; CTX.stroke();
+    CTX.strokeStyle = "rgba(120,70,30,.35)";
+    for (let k = 1; k < 3; k++) { CTX.beginPath(); CTX.moveTo(p.x + 8, p.y + k * p.h / 3); CTX.lineTo(p.x + p.w - 8, p.y + k * p.h / 3); CTX.stroke(); }
+    CTX.fillStyle = "rgba(255,255,255,.5)"; CTX.fillRect(p.x + 6, p.y + 2, p.w - 12, 2);
+  });
+}
+
+function lukisPokok() {
+  POKOK.forEach(x => {
+    bayang(x + 14, GY + 2, 34, 8, 0.35);
+    // batang
+    const b = CTX.createLinearGradient(x + 10, 0, x + 22, 0);
+    b.addColorStop(0, "#9a6a3c"); b.addColorStop(1, "#5e3d20");
+    CTX.fillStyle = b; roundRect(x + 10, GY - 80, 12, 82, 4); CTX.fill();
+    // dedaun berlapis
+    [[x - 6, GY - 118, 52, "#4cc16a"], [x + 4, GY - 132, 46, "#63d67f"], [x + 20, GY - 112, 44, "#3fb05c"]].forEach(([cx, cy, r, c]) => {
+      const g = CTX.createRadialGradient(cx + r * 0.3, cy - r * 0.3, r * 0.2, cx, cy, r);
+      g.addColorStop(0, "#c9ffd6"); g.addColorStop(0.35, c); g.addColorStop(1, "#23753a");
+      CTX.fillStyle = g; CTX.beginPath(); CTX.arc(cx + r * 0.35, cy, r * 0.8, 0, Math.PI * 2); CTX.fill();
+    });
+  });
+}
+
+function lukisPintu() {
+  S.pintu.forEach(p => {
+    const kunci = pintuBerkunci(p), siap = p.selesai;
+    const sp = TUGAS[p.i].sp;
+    const warnaSP = sp === "5.1.3" ? ["#60a5fa","#1e40af"] : ["#fbbf24","#b45309"];
+    const [terang, gelap] = siap ? ["#86efac","#15803d"] : kunci ? ["#cbd5e1","#475569"] : warnaSP;
+    bayang(p.x + p.w / 2, p.y + p.h + 2, p.w * 0.6, 9, 0.4);
+    // cahaya lembut di sekeliling pintu aktif
+    if (!kunci) {
+      CTX.save();
+      CTX.shadowColor = siap ? "rgba(134,239,172,.9)" : terang;
+      CTX.shadowBlur = 22;
+      CTX.fillStyle = "rgba(255,255,255,.01)";
+      roundRect(p.x + 4, p.y + 4, p.w - 8, p.h - 8, 10); CTX.fill();
+      CTX.restore();
+    }
+    // badan pintu melengkung
+    const g = CTX.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h);
+    g.addColorStop(0, terang); g.addColorStop(1, gelap);
+    CTX.fillStyle = g; archRect(p.x, p.y, p.w, p.h); CTX.fill();
+    CTX.strokeStyle = "#1f2937"; CTX.lineWidth = 2; CTX.stroke();
+    // bingkai dalam
+    CTX.strokeStyle = "rgba(255,255,255,.55)"; CTX.lineWidth = 2;
+    archRect(p.x + 6, p.y + 6, p.w - 12, p.h - 12); CTX.stroke();
+    // label
+    CTX.fillStyle = "#ffffff"; CTX.strokeStyle = "rgba(0,0,0,.35)"; CTX.lineWidth = 3;
+    CTX.font = "bold 22px system-ui"; CTX.textAlign = "center";
+    const label = siap ? "✔" : kunci ? "🔒" : String(p.i + 1);
+    CTX.strokeText(label, p.x + p.w / 2, p.y + 44); CTX.fillText(label, p.x + p.w / 2, p.y + 44);
+    CTX.font = "bold 11px system-ui";
+    CTX.strokeText("SP " + sp, p.x + p.w / 2, p.y + p.h - 12); CTX.fillText("SP " + sp, p.x + p.w / 2, p.y + p.h - 12);
+  });
+}
+
+
+
+function kaki(x, ayunan) {
+  CTX.save(); CTX.translate(x, -14); CTX.rotate(ayunan * 0.05);
+  CTX.fillStyle = PAKAIAN.bawah; roundRect(-3.5, 0, 7, 14, 3); CTX.fill();
+  CTX.fillStyle = "#3b2a20"; CTX.beginPath(); CTX.ellipse(1, 14.5, 5, 2.4, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.restore();
+}
+
+function lengan(x, y, ayun) {
+  CTX.save(); CTX.translate(x, y); CTX.rotate(ayun * 0.2);
+  CTX.fillStyle = PAKAIAN.baju; roundRect(-3, 0, 6, 13, 3); CTX.fill();
+  CTX.strokeStyle = PAKAIAN.bawah; CTX.lineWidth = 1; CTX.stroke();
+  CTX.fillStyle = PAKAIAN.kulit; CTX.beginPath(); CTX.arc(0, 14, 2.6, 0, Math.PI * 2); CTX.fill();
+  CTX.restore();
+}
+
+function kepala(x, y) {
+  const R = PAKAIAN;
+  if (R.gaya === "panjang") {
+    CTX.fillStyle = R.rambut; CTX.beginPath();
+    CTX.moveTo(x - 13, y - 2); CTX.quadraticCurveTo(x - 17, y + 16, x - 11, y + 24);
+    CTX.lineTo(x + 11, y + 24); CTX.quadraticCurveTo(x + 17, y + 16, x + 13, y - 2); CTX.closePath(); CTX.fill();
+  }
+  if (R.gaya === "ikat") { CTX.fillStyle = R.rambut; CTX.beginPath(); CTX.ellipse(x - 13, y + 4, 4.5, 9, 0.35, 0, Math.PI * 2); CTX.fill(); }
+  CTX.fillStyle = R.kulit; CTX.beginPath(); CTX.arc(x, y, 12, 0, Math.PI * 2); CTX.fill();
+  CTX.fillStyle = R.rambut;
+  CTX.beginPath(); CTX.arc(x, y - 1, 13, Math.PI * 0.95, Math.PI * 2.05); CTX.lineTo(x + 13, y + 6); CTX.quadraticCurveTo(x + 6, y + 12, x - 3, y + 12); CTX.lineTo(x - 13, y + 6); CTX.closePath(); CTX.fill();
+  CTX.beginPath();
+  CTX.moveTo(x - 12, y - 1); CTX.quadraticCurveTo(x - 10, y - 9, x - 2, y - 8);
+  CTX.quadraticCurveTo(x + 1, y - 2, x + 5, y - 7);
+  CTX.quadraticCurveTo(x + 9, y - 6, x + 12, y - 2);
+  CTX.quadraticCurveTo(x + 13, y - 12, x, y - 13); CTX.quadraticCurveTo(x - 13, y - 12, x - 12, y - 1);
+  CTX.fill();
+  if (R.gaya === "ikat") { CTX.fillStyle = "#f472b6"; CTX.beginPath(); CTX.arc(x - 12, y - 1, 2.6, 0, Math.PI * 2); CTX.fill(); }
+  if (R.aksesori === "pita") {
+    CTX.fillStyle = "#f472b6";
+    CTX.beginPath(); CTX.ellipse(x + 7, y - 9, 3.5, 2.4, -0.4, 0, Math.PI * 2); CTX.fill();
+    CTX.beginPath(); CTX.ellipse(x + 11, y - 9, 3.5, 2.4, 0.4, 0, Math.PI * 2); CTX.fill();
+  }
+  mata(x - 4.5, y + 1); mata(x + 4.5, y + 1);
+  if (R.aksesori === "cermin") {
+    CTX.strokeStyle = "#334155"; CTX.lineWidth = 1; CTX.beginPath();
+    CTX.arc(x - 4.5, y + 1, 4, 0, Math.PI * 2); CTX.arc(x + 4.5, y + 1, 4, 0, Math.PI * 2);
+    CTX.moveTo(x - 0.5, y + 1); CTX.lineTo(x + 0.5, y + 1); CTX.stroke();
+  }
+  CTX.fillStyle = "rgba(255,120,150,.45)";
+  CTX.beginPath(); CTX.ellipse(x - 7, y + 5, 2.6, 1.6, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.beginPath(); CTX.ellipse(x + 7, y + 5, 2.6, 1.6, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.strokeStyle = "#8a3b3b"; CTX.lineWidth = 1.2;
+  CTX.beginPath(); CTX.arc(x, y + 6, 2, 0.15 * Math.PI, 0.85 * Math.PI); CTX.stroke();
+}
+
+function mata(x, y) {
+  CTX.fillStyle = "#ffffff";
+  CTX.beginPath(); CTX.ellipse(x, y, 3.4, 4.2, 0, 0, Math.PI * 2); CTX.fill();
+  const iris = CTX.createLinearGradient(x, y - 4, x, y + 4);
+  iris.addColorStop(0, "#1e3a8a"); iris.addColorStop(1, "#0ea5e9");
+  CTX.fillStyle = iris;
+  CTX.beginPath(); CTX.ellipse(x, y + 0.5, 2.8, 3.6, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.fillStyle = "#0b1220";
+  CTX.beginPath(); CTX.ellipse(x, y + 0.8, 1.3, 2, 0, 0, Math.PI * 2); CTX.fill();
+  CTX.fillStyle = "#ffffff";
+  CTX.beginPath(); CTX.arc(x + 1, y - 1.5, 1.1, 0, Math.PI * 2); CTX.fill();
+  CTX.beginPath(); CTX.arc(x - 1.2, y + 2.4, 0.6, 0, Math.PI * 2); CTX.fill();
+}
+
+function lukisZarah() {
+  S.zarah = S.zarah.filter(z => z.umur < z.hayat);
+  S.zarah.forEach(z => {
+    z.umur++; z.x += z.vx; z.y += z.vy; z.vy += 0.05;
+    const a = 1 - z.umur / z.hayat;
+    CTX.save(); CTX.globalAlpha = a; CTX.fillStyle = z.warna;
+    CTX.beginPath(); CTX.arc(z.x, z.y, z.r * a + 0.5, 0, Math.PI * 2); CTX.fill();
+    CTX.restore();
+  });
+}
+
+function zarahLompat() {
+  const x = S.px + PW / 2, y = S.py + PH;
+  return Array.from({ length: 6 }, () => ({ x: x + (Math.random() - 0.5) * 12, y, vx: (Math.random() - 0.5) * 1.2, vy: -Math.random() * 1.2, r: 2 + Math.random() * 2, umur: 0, hayat: 26, warna: "rgba(255,255,255,.9)" }));
+}
+
+function lukisVignet() {
+  const g = CTX.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.7);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(20,25,50,.35)");
+  CTX.fillStyle = g; CTX.fillRect(0, 0, W, H);
+}
+
+// ---------- Alat lukisan ----------
+function bayang(x, y, rx, ry, alfa) {
+  CTX.save();
+  CTX.translate(x, y); CTX.scale(rx, ry);
+  const g = CTX.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(20,25,40,${alfa})`); g.addColorStop(1, "rgba(20,25,40,0)");
+  CTX.fillStyle = g; CTX.beginPath(); CTX.arc(0, 0, 1, 0, Math.PI * 2); CTX.fill();
+  CTX.restore();
+}
+
+function roundRect(x, y, w, h, r) {
+  CTX.beginPath();
+  CTX.moveTo(x + r, y); CTX.lineTo(x + w - r, y); CTX.quadraticCurveTo(x + w, y, x + w, y + r);
+  CTX.lineTo(x + w, y + h - r); CTX.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  CTX.lineTo(x + r, y + h); CTX.quadraticCurveTo(x, y + h, x, y + h - r);
+  CTX.lineTo(x, y + r); CTX.quadraticCurveTo(x, y, x + r, y); CTX.closePath();
+}
+
+function archRect(x, y, w, h) {
+  CTX.beginPath();
+  CTX.moveTo(x, y + h); CTX.lineTo(x, y + w / 2);
+  CTX.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0);
+  CTX.lineTo(x + w, y + h); CTX.closePath();
+}
+
+
+function hitbox() {
+  const sc = S.besar ? 1.3 : 1;
+  return { w: PW * sc, h: (S.bawah ? 24 : PH) * sc };
+}
+
+function spawnItem(q) {
+  const jenis = S.jamur % 2 === 0 ? "jamur" : "bunga";
+  S.jamur++;
+  S.item.push({ jenis, x: q.x + 2, y: q.y - 22, w: 20, h: 20, vx: 0.9, vy: jenis === "jamur" ? -2 : 0, aktif: true });
+}
+
+function kemasItem(hb) {
+  for (const it of S.item) {
+    if (!it.aktif) continue;
+    if (it.jenis === "jamur") {
+      it.vy = Math.min(10, it.vy + 0.5);
+      const pb = it.y + it.h;
+      it.x += it.vx;
+      it.y += it.vy;
+      for (const p of platform()) {
+        if (!overlap(it.x, it.y, it.w, it.h, p.x, p.y, p.w, p.h)) continue;
+        if (it.vy > 0 && pb <= p.y + 2) { it.y = p.y - it.h; it.vy = 0; }
+        else if (pb > p.y + 2) { it.vx = -it.vx; it.x += it.vx * 2; }
+      }
+    }
+    if (overlap(S.px, S.py, hb.w, hb.h, it.x, it.y, it.w, it.h)) {
+      it.aktif = false;
+      if (it.jenis === "jamur") { S.besar = true; if (Math.random() < 0.5 && S.nyawa < 5) { S.nyawa++; S.mesejNyawa = 90; } } else S.api = true;
+      S.zarah.push(...Array.from({ length: 10 }, () => ({ x: it.x + 10, y: it.y + 10, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 3, r: 2 + Math.random() * 2, umur: 0, hayat: 40, warna: "#fde68a" })));
+    }
+  }
+}
+
+function kemasWalker(hb) {
+  for (const m of S.walker) {
+    if (!m.hidup) { if (m.mati > 0) m.mati--; continue; }
+    if (m.jenis === "hijau") {
+      // penjahat hijau mengejar watak jika berada dalam jarak pengesanan
+      const jarak = S.px - m.x;
+      if (Math.abs(jarak) < 380) { m.dir = Math.sign(jarak) || m.dir; m.x += m.dir * 1.0; }
+    } else {
+      // penjahat merah berjalan 5 langkah (kira-kira 120 px) kemudian berpatah balik
+      const d = m.dir * 0.9;
+      m.x += d; m.langkah += Math.abs(d);
+      if (m.langkah >= 120) { m.dir = -m.dir; m.langkah = 0; }
+    }
+    if (overlap(S.px, S.py, hb.w, hb.h, m.x, m.y, m.w, m.h)) {
+      if (S.vyPre > 0 && S.bawahSebelum <= m.y + Math.max(8, S.vyPre + 3)) { m.hidup = false; m.mati = 30; S.vy = -7; S.atas = false; }
+      else hilangNyawa(false);
+      if (S.mati) return;
+    }
+  }
+}
+
+function kemasBurung(hb) {
+  for (const m of S.burung) {
+    if (!m.hidup) continue;
+    m.x += m.vx;
+    if (m.x < -60) m.x = WORLD_W + 60;
+    m.yy = m.y + Math.sin(S.t * 0.08 + m.fasa) * 10;
+    if (overlap(S.px, S.py, hb.w, hb.h, m.x, m.yy, 30, 22)) { hilangNyawa(false); if (S.mati) return; }
+  }
+}
+
+function tembak() {
+  S.tembakCd = 18;
+  const hb = hitbox();
+  S.peluru.push({ x: S.arah > 0 ? S.px + hb.w : S.px - 8, y: S.py + hb.h * 0.45, vx: 6 * (S.arah || 1), vy: -2, umur: 0 });
+}
+
+function kemasPeluru() {
+  for (const p of S.peluru) {
+    if (p.hit) continue;
+    p.vy += 0.45; p.x += p.vx; p.y += p.vy;
+    if (p.y > GY - 8) { p.y = GY - 8; p.vy = -3.5; }
+    p.umur++;
+    for (const m of S.walker) if (m.hidup && overlap(p.x - 6, p.y - 6, 12, 12, m.x, m.y, m.w, m.h)) { m.hidup = false; m.mati = 30; p.hit = true; }
+    for (const m of S.burung) if (m.hidup && overlap(p.x - 6, p.y - 6, 12, 12, m.x, m.yy, 30, 22)) { m.hidup = false; m.mati = 30; p.hit = true; }
+    if (p.umur > 160 || p.x < -50 || p.x > WORLD_W + 50) p.hit = true;
+  }
+  S.peluru = S.peluru.filter(p => !p.hit);
+}
+
+function respawn() {
+  let cp = 40;
+  S.pintu.forEach(p => { if (p.selesai) cp = Math.max(cp, p.x + p.w + 30); });
+  S.px = cp; S.py = GY - PH - 2; S.vx = 0; S.vy = 0; S.kebal = 120;
+}
+
+function hilangNyawa(jatuh) {
+  if (!jatuh && S.kebal > 0) return;
+  if (!jatuh && S.besar) { S.besar = false; S.kebal = 120; return; }
+  S.nyawa--; S.kematian++; S.api = false; S.besar = false;
+  if (S.nyawa <= 0) { gameOver(); return; }
+  if (jatuh) respawn(); else S.kebal = 120;
+}
+
+function gameOver() {
+  S.mati = true;
+  S.modalAktif = true;
+  const k = $("kotak"); k.innerHTML = "";
+  const h = document.createElement("h2"); h.textContent = "Nyawa habis";
+  const p = document.createElement("p"); p.className = "soalan";
+  p.textContent = "Kemajuan pintu anda kekal. Cuba semula dari titik terakhir yang selamat.";
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "Cuba semula";
+  b.onclick = () => { $("modal").hidden = true; S.modalAktif = false; mulaDunia(); };
+  k.appendChild(h); k.appendChild(p); k.appendChild(b);
+  $("modal").hidden = false;
+}
+
+function lukisQBlok() {
+  for (const q of S.qblok) {
+    bayang(q.x + q.w / 2, q.y + q.h + 6, 12, 3, 0.25);
+    const g = CTX.createLinearGradient(q.x, q.y, q.x, q.y + q.h);
+    if (q.used) { g.addColorStop(0, "#a16207"); g.addColorStop(1, "#713f12"); }
+    else { g.addColorStop(0, "#fde047"); g.addColorStop(1, "#f59e0b"); }
+    CTX.fillStyle = g; roundRect(q.x, q.y, q.w, q.h, 4); CTX.fill();
+    CTX.strokeStyle = "#78350f"; CTX.lineWidth = 2; CTX.stroke();
+    CTX.fillStyle = "rgba(255,255,255,.5)"; CTX.fillRect(q.x + 3, q.y + 3, q.w - 6, 2);
+    if (!q.used) {
+      CTX.fillStyle = "#ffffff"; CTX.font = "bold 16px system-ui"; CTX.textAlign = "center";
+      CTX.fillText("?", q.x + q.w / 2, q.y + q.h - 6);
+    } else {
+      CTX.fillStyle = "#451a03"; CTX.beginPath(); CTX.arc(q.x + q.w / 2, q.y + q.h / 2, 3, 0, Math.PI * 2); CTX.fill();
+    }
+  }
+}
+
+function lukisItem() {
+  for (const it of S.item) {
+    if (!it.aktif) continue;
+    bayang(it.x + 10, it.y + it.h + 2, 10, 3, 0.3);
+    if (it.jenis === "jamur") {
+      CTX.fillStyle = "#fef3c7"; roundRect(it.x + 6, it.y + 10, 8, 10, 3); CTX.fill();
+      CTX.fillStyle = "#ef4444"; CTX.beginPath(); CTX.ellipse(it.x + 10, it.y + 10, 10, 9, 0, Math.PI, 0); CTX.fill();
+      CTX.fillStyle = "#ffffff";
+      CTX.beginPath(); CTX.arc(it.x + 6, it.y + 6, 2.5, 0, Math.PI * 2); CTX.fill();
+      CTX.beginPath(); CTX.arc(it.x + 14, it.y + 5, 2.5, 0, Math.PI * 2); CTX.fill();
+    } else {
+      CTX.strokeStyle = "#16a34a"; CTX.lineWidth = 2;
+      CTX.beginPath(); CTX.moveTo(it.x + 10, it.y + 8); CTX.lineTo(it.x + 10, it.y + 20); CTX.stroke();
+      CTX.fillStyle = "#fb923c";
+      for (let k = 0; k < 5; k++) {
+        const a = k * Math.PI * 2 / 5 - Math.PI / 2;
+        CTX.beginPath(); CTX.arc(it.x + 10 + Math.cos(a) * 5, it.y + 6 + Math.sin(a) * 5, 3.5, 0, Math.PI * 2); CTX.fill();
+      }
+      CTX.fillStyle = "#fde047"; CTX.beginPath(); CTX.arc(it.x + 10, it.y + 6, 3, 0, Math.PI * 2); CTX.fill();
+    }
+  }
+}
+
+function lukisMusuhTanah() {
+  for (const m of S.walker) {
+    if (!m.hidup && m.mati <= 0) continue;
+    const cx = m.x + m.w / 2, base = m.y + m.h;
+    bayang(cx, base + 2, 14, 4, 0.45);
+    if (!m.hidup) {
+      const t = 1 - m.mati / 30;
+      const rx = 14 + t * 6, ry = 6 - t * 4;
+      CTX.fillStyle = m.jenis === "merah" ? "#ef4444" : "#16a34a"; CTX.beginPath(); CTX.ellipse(cx, base - ry, rx, ry, 0, 0, Math.PI * 2); CTX.fill();
+      CTX.fillStyle = "#fef3c7"; CTX.beginPath(); CTX.ellipse(cx, base - ry * 0.4, rx * 0.7, ry * 0.4, 0, 0, Math.PI * 2); CTX.fill();
+      continue;
+    }
+    const langkah = Math.sin(S.t * 0.2 + m.x) * 1.5;
+    const pal = m.jenis === "merah" ? ["#fecaca", "#ef4444", "#7f1d1d"] : ["#bbf7d0", "#22c55e", "#14532d"];
+    const cangkang = CTX.createRadialGradient(cx - 4, base - 18, 2, cx, base - 12, 16);
+    cangkang.addColorStop(0, pal[0]); cangkang.addColorStop(0.5, pal[1]); cangkang.addColorStop(1, pal[2]);
+    CTX.fillStyle = cangkang;
+    CTX.beginPath(); CTX.ellipse(cx, base - 12, 14, 12, 0, Math.PI, 0); CTX.lineTo(cx + 14, base); CTX.lineTo(cx - 14, base); CTX.closePath(); CTX.fill();
+    CTX.strokeStyle = "rgba(20,83,45,.7)"; CTX.lineWidth = 1;
+    CTX.beginPath(); CTX.moveTo(cx - 6, base - 20); CTX.lineTo(cx - 3, base - 6); CTX.moveTo(cx + 6, base - 20); CTX.lineTo(cx + 3, base - 6); CTX.stroke();
+    CTX.fillStyle = "#fef3c7"; CTX.beginPath(); CTX.ellipse(cx, base - 3, 11, 3.5, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.fillStyle = "#86efac"; CTX.beginPath(); CTX.arc(cx + m.dir * 8, base - 22, 8, 0, Math.PI * 2); CTX.fill();
+    const mx = cx + m.dir * 10;
+    CTX.fillStyle = "#ffffff"; CTX.beginPath(); CTX.ellipse(mx, base - 24, 2.6, 3, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.fillStyle = "#0b1220"; CTX.beginPath(); CTX.arc(mx + m.dir * 0.6, base - 23.5, 1.4, 0, Math.PI * 2); CTX.fill();
+    CTX.strokeStyle = "#14532d"; CTX.lineWidth = 1.2;
+    CTX.beginPath(); CTX.moveTo(mx - 3, base - 29); CTX.lineTo(mx + 2, base - 27); CTX.stroke();
+    CTX.fillStyle = "#fde68a";
+    CTX.beginPath(); CTX.ellipse(cx - 6 + langkah, base - 1, 4, 2.5, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.beginPath(); CTX.ellipse(cx + 6 - langkah, base - 1, 4, 2.5, 0, 0, Math.PI * 2); CTX.fill();
+  }
+}
+
+function lukisBurung() {
+  for (const m of S.burung) {
+    if (!m.hidup) continue;
+    const cx = m.x + 15, cy = m.yy + 11;
+    bayang(cx, GY + 1, 10, 3, 0.18);
+    const kepak = Math.sin(S.t * 0.35 + m.fasa) * 7;
+    const sayap = CTX.createLinearGradient(cx, cy - 12, cx, cy);
+    sayap.addColorStop(0, "#fecaca"); sayap.addColorStop(1, "#f87171");
+    CTX.fillStyle = sayap;
+    CTX.beginPath(); CTX.moveTo(cx - 2, cy); CTX.quadraticCurveTo(cx - 10, cy - 10 + kepak, cx - 16, cy - 4 + kepak * 0.5); CTX.quadraticCurveTo(cx - 8, cy + 2, cx - 2, cy); CTX.fill();
+    const badan = CTX.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 12);
+    badan.addColorStop(0, "#fca5a5"); badan.addColorStop(1, "#991b1b");
+    CTX.fillStyle = badan; CTX.beginPath(); CTX.ellipse(cx, cy, 12, 8.5, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.fillStyle = "#fef3c7"; CTX.beginPath(); CTX.ellipse(cx + 2, cy + 3, 7, 4, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.fillStyle = "#fde047"; CTX.beginPath(); CTX.moveTo(cx + 10, cy - 2); CTX.lineTo(cx + 17, cy); CTX.lineTo(cx + 10, cy + 2); CTX.fill();
+    CTX.fillStyle = "#ffffff"; CTX.beginPath(); CTX.ellipse(cx + 5, cy - 2, 2.4, 2.8, 0, 0, Math.PI * 2); CTX.fill();
+    CTX.fillStyle = "#0b1220"; CTX.beginPath(); CTX.arc(cx + 5.5, cy - 1.8, 1.2, 0, Math.PI * 2); CTX.fill();
+  }
+}
+
+function lukisPeluru() {
+  for (const p of S.peluru) {
+    const g = CTX.createRadialGradient(p.x, p.y, 1, p.x, p.y, 10);
+    g.addColorStop(0, "#fffbeb"); g.addColorStop(0.4, "#fb923c"); g.addColorStop(1, "rgba(251,146,60,0)");
+    CTX.fillStyle = g; CTX.beginPath(); CTX.arc(p.x, p.y, 10, 0, Math.PI * 2); CTX.fill();
+  }
+}
+
+function lukisHud() {
+  CTX.save();
+  CTX.fillStyle = "rgba(15,23,42,.45)"; roundRect(10, 10, 170 + Math.max(0, S.nyawa - 3) * 26, 36, 12); CTX.fill();
+  CTX.font = "22px system-ui"; CTX.textAlign = "left";
+  for (let i = 0; i < Math.max(3, S.nyawa); i++) {
+    CTX.fillStyle = i < S.nyawa ? "#ff4d6d" : "rgba(255,255,255,.28)";
+    CTX.fillText("❤", 22 + i * 26, 37);
+  }
+  if ((S.mesejNyawa || 0) > 0) { S.mesejNyawa--; CTX.fillStyle = "#86efac"; CTX.font = "bold 16px system-ui"; CTX.fillText("+1 nyawa!", 190, 36); }
+  CTX.font = "20px system-ui"; CTX.fillStyle = "#ffffff";
+  if (S.besar) CTX.fillText("🍄", 105, 36);
+  if (S.api) CTX.fillText("🔥", 137, 36);
+  CTX.restore();
+}
+
+function lukis() {
+  const hb = hitbox();
+  const sasaran = S.px + hb.w / 2 - W / 2;
+  S.kamera += (Math.max(0, Math.min(WORLD_W - W, sasaran)) - S.kamera) * 0.12;
+  const cam = S.kamera;
+  lukisLangit(cam);
+  lukisSinar();
+  lukisLatarJauh(cam);
+  lukisLatarDekat(cam);
+  CTX.save();
+  CTX.translate(-cam, 0);
+  lukisTanah();
+  lukisPlatform();
+  lukisQBlok();
+  lukisPintu();
+  lukisPokok();
+  lukisDaun();
+  lukisItem();
+  lukisMusuhTanah();
+  lukisBurung();
+  lukisPeluru();
+  if (!S.mati) lukisWatak();
+  lukisZarah();
+  CTX.restore();
+  lukisHud();
+  lukisVignet();
+}
+
+function lukisWatak() {
+  if (S.kebal > 0 && Math.floor(S.kebal / 6) % 2 === 0) return;
+  const hb = hitbox();
+  const sc = S.besar ? 1.3 : 1;
+  const x = S.px + hb.w / 2, y = S.py + hb.h;
+  const tinggi = Math.max(0, GY - y);
+  const skala = Math.max(0.45, 1 - tinggi / 160);
+  bayang(x, y + 1, 14 * sc * skala, 4.5 * sc * skala, 0.45);
+  const melangkah = Math.abs(S.vx) > 0.1 && S.atas;
+  const ayun = melangkah ? Math.sin(S.langkah) : 0;
+  const lompat = !S.atas;
+  CTX.save();
+  CTX.translate(x, y);
+  CTX.scale((S.arah || 1) * sc, sc * (S.bawah ? 0.6 : 1));
+  kaki(-5, lompat ? -4 : ayun * 4);
+  kaki(5, lompat ? 4 : -ayun * 4);
+  CTX.fillStyle = PAKAIAN.baju; roundRect(-9, -30, 18, 17, 6); CTX.fill();
+  CTX.strokeStyle = PAKAIAN.bawah; CTX.lineWidth = 1.2; CTX.stroke();
+  CTX.fillStyle = PAKAIAN.kolar; CTX.beginPath(); CTX.moveTo(-7, -30); CTX.lineTo(0, -22); CTX.lineTo(7, -30); CTX.fill();
+  CTX.fillStyle = PAKAIAN.tali; CTX.beginPath(); CTX.moveTo(-1.5, -26); CTX.lineTo(1.5, -26); CTX.lineTo(2.2, -19); CTX.lineTo(0, -17); CTX.lineTo(-2.2, -19); CTX.fill();
+  lengan(-9, -26, lompat ? -2.5 : -ayun * 0.7);
+  lengan(9, -26, lompat ? 2.5 : ayun * 0.7);
+  kepala(0, -40);
+  CTX.restore();
+  CTX.font = "bold 11px system-ui"; CTX.textAlign = "center";
+  CTX.lineWidth = 3; CTX.strokeStyle = "rgba(255,255,255,.9)"; CTX.fillStyle = "#1f2430";
+  CTX.strokeText(S.nama, x, S.py - 6); CTX.fillText(S.nama, x, S.py - 6);
+}
+
+const KUNCI_GERAK = { kiri: ["ArrowLeft","KeyA"], kanan: ["ArrowRight","KeyD"], bawah: ["ArrowDown","KeyS"], lompat: ["ArrowUp","KeyW","Space"], api: ["KeyX","KeyF"] };
+const TEKAN = {};
+function papanKekunci(nama) { return KUNCI_GERAK[nama].some(k => TEKAN[k]); }
+function bacaKawalan() {
+  S.kiri = papanKekunci("kiri") || !!S.tkiri;
+  S.kanan = papanKekunci("kanan") || !!S.tkanan;
+  S.bawah = papanKekunci("bawah") || !!S.tbawah;
+  S.lompat = papanKekunci("lompat") || !!S.tlompat;
+  S.tembak = papanKekunci("api") || !!S.ttembak;
+}
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code)) e.preventDefault();
+  TEKAN[e.code] = true;
+});
+document.addEventListener("keyup", e => { TEKAN[e.code] = false; });
+window.addEventListener("blur", () => { Object.keys(TEKAN).forEach(k => TEKAN[k] = false); });
+
+const PAKAIAN_LALAI = { rambut: "#2b2f5c", gaya: "pendek", kulit: "#ffe3cc", baju: "#ffffff", kolar: "#2563eb", bawah: "#1e3a8a", tali: "#dc2626", aksesori: "tiada" };
+const PILIHAN_PAKAIAN = {
+  rambut: ["#2b2f5c","#111827","#7c2d12","#b45309","#e11d48","#7c3aed","#0ea5e9","#e5e7eb"],
+  kulit: ["#ffe3cc","#f5d0b0","#e0ac7e","#c68642","#8d5524"],
+  baju: ["#ffffff","#fde68a","#bbf7d0","#bfdbfe","#fecaca","#1f2937"],
+  kolar: ["#2563eb","#dc2626","#16a34a","#9333ea","#f59e0b"],
+  bawah: ["#1e3a8a","#111827","#7c2d12","#374151","#be185d"],
+  tali: ["#dc2626","#2563eb","#16a34a","#f59e0b","#9333ea"],
+  gaya: ["pendek","panjang","ikat"],
+  aksesori: ["tiada","pita","cermin"]
+};
+const LABEL_PAKAIAN = { rambut: "Warna rambut", kulit: "Warna kulit", baju: "Warna baju", kolar: "Warna kolar", bawah: "Warna seluar", tali: "Warna tali leher", gaya: "Gaya rambut", aksesori: "Aksesori" };
+let PAKAIAN = { ...PAKAIAN_LALAI };
+try { Object.assign(PAKAIAN, JSON.parse(localStorage.getItem("anime-pakaian") || "{}")); } catch (e) {}
+
+function bangunSesuai() {
+  const box = $("sesuai"); box.innerHTML = "";
+  if (typeof gambarPratonton === "function") gambarPratonton();
+  Object.keys(PILIHAN_PAKAIAN).forEach(k => {
+    const row = document.createElement("div"); row.style.margin = "8px 0";
+    const lab = document.createElement("div"); lab.className = "sub"; lab.style.margin = "0 0 4px"; lab.textContent = LABEL_PAKAIAN[k];
+    const wrap = document.createElement("div"); wrap.style.display = "flex"; wrap.style.gap = "6px"; wrap.style.flexWrap = "wrap";
+    PILIHAN_PAKAIAN[k].forEach(v => {
+      const b = document.createElement("button"); b.type = "button";
+      b.style.width = "auto"; b.style.padding = "4px 9px"; b.style.borderRadius = "8px";
+      b.style.border = "1px solid var(--line)"; b.style.cursor = "pointer";
+      if (k === "gaya" || k === "aksesori") { b.textContent = v; b.style.background = "var(--surface)"; b.style.color = "var(--ink)"; }
+      else { b.style.width = "30px"; b.style.height = "30px"; b.style.padding = "0"; b.style.background = v; b.style.borderRadius = "50%"; }
+      if (PAKAIAN[k] === v) b.style.outline = "3px solid var(--accent)";
+      b.onclick = () => {
+        PAKAIAN[k] = v;
+        try { localStorage.setItem("anime-pakaian", JSON.stringify(PAKAIAN)); } catch (e) {}
+        bangunSesuai();
+      };
+      wrap.appendChild(b);
+    });
+    row.appendChild(lab); row.appendChild(wrap); box.appendChild(row);
+  });
+}
+bangunSesuai();
+
+function gambarPratonton() {
+  const c = $("pratonton"); if (!c || $("s-mula").hidden) return;
+  const g = c.getContext("2d");
+  const prev = CTX; CTX = g;
+  g.clearRect(0, 0, c.width, c.height);
+  const naik = Math.sin(Date.now() / 420) * 3;
+  g.save();
+  g.translate(c.width / 2, c.height * 0.88 + naik);
+  g.scale(3.2, 3.2);
+  bayang(0, 0.5, 11, 3, 0.4);
+  const ayun = Math.sin(Date.now() / 300) * 0.8;
+  g.save(); g.translate(0, 0); kaki(-5, ayun); kaki(5, -ayun); g.restore();
+  CTX.fillStyle = PAKAIAN.baju; roundRect(-9, -30, 18, 17, 6); CTX.fill();
+  CTX.strokeStyle = PAKAIAN.bawah; CTX.lineWidth = 1.2; CTX.stroke();
+  CTX.fillStyle = PAKAIAN.kolar; CTX.beginPath(); CTX.moveTo(-7, -30); CTX.lineTo(0, -22); CTX.lineTo(7, -30); CTX.fill();
+  CTX.fillStyle = PAKAIAN.tali; CTX.beginPath(); CTX.moveTo(-1.5, -26); CTX.lineTo(1.5, -26); CTX.lineTo(2.2, -19); CTX.lineTo(0, -17); CTX.lineTo(-2.2, -19); CTX.fill();
+  lengan(-9, -26, -ayun * 0.7); lengan(9, -26, ayun * 0.7);
+  kepala(0, -40);
+  g.restore();
+  CTX = prev;
+}
+setInterval(gambarPratonton, 60);
+
+function lukisSinar() {
+  CTX.save(); CTX.globalAlpha = 0.08; CTX.fillStyle = "#fff7d6";
+  for (let k = 0; k < 4; k++) {
+    const x = 420 + k * 150 + Math.sin(S.t * 0.01 + k) * 20;
+    CTX.beginPath(); CTX.moveTo(x, 0); CTX.lineTo(x + 60, 0); CTX.lineTo(x - 120, H); CTX.lineTo(x - 180, H); CTX.closePath(); CTX.fill();
+  }
+  CTX.restore();
+}
+
+function lukisDaun() {
+  if (!S.daun) S.daun = Array.from({ length: 40 }, (_, k) => ({ x: (k * 211) % WORLD_W, y: 40 + (k * 53) % 220, s: 0.6 + (k % 3) * 0.3, f: k }));
+  for (const d of S.daun) {
+    d.x -= 0.25; if (d.x < -20) d.x = WORLD_W + 20;
+    const yy = d.y + Math.sin(S.t * 0.03 + d.f) * 12;
+    CTX.save(); CTX.translate(d.x, yy); CTX.rotate(Math.sin(S.t * 0.02 + d.f) * 0.8); CTX.scale(d.s, d.s);
+    CTX.fillStyle = d.f % 2 ? "rgba(134,239,172,.85)" : "rgba(251,191,36,.8)";
+    CTX.beginPath(); CTX.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2); CTX.fill(); CTX.restore();
+  }
+}
+
+// ---------- Misi (modal) ----------
+function bukaMisi(g) {
+  S.modalAktif = true;
+  S.g = g;
+  S.cubaan = 1; S.salah = []; S.pilih = null; S.susun = [];
+  S.poolIdx = kocok([...(TUGAS[g].tiles ? TUGAS[g].tiles.keys() : [])]);
+  S.mesej = ""; S.mesejJenis = ""; S.selesai = false; S.masaMisi = Date.now();
+  S.kiri = S.kanan = S.lompat = S.bawah = S.tembak = false;
+  $("modal").hidden = false;
+  paparModal();
+}
+
+function paparModal() {
+  const t = TUGAS[S.g];
+  const k = $("kotak"); k.innerHTML = "";
+  const jenisTeks = t.jenis === "Pilih" ? "Pilih jawapan betul" : t.jenis === "Kesan" ? "Kesan kesilapan" : "Susun perkataan";
+  const kepala = document.createElement("span"); kepala.className = "jenis";
+  kepala.textContent = `Pintu ${S.g + 1} · SP ${t.sp} · ${jenisTeks}`; k.appendChild(kepala);
+  const soal = document.createElement("p"); soal.className = "soalan";
+  soal.textContent = t.jenis === "Kesan" ? "Klik perkataan yang salah dalam ayat ini." : t.jenis === "Susun" ? "Susun perkataan untuk membentuk ayat yang betul." : t.soalan;
+  k.appendChild(soal);
+
+  if (t.jenis === "Pilih") {
+    const box = document.createElement("div"); box.className = "opts";
+    t.pilihan.forEach((p, i) => {
+      if (S.salah.includes(i) && !S.selesai) return;
+      const b = document.createElement("button");
+      b.className = "opt" + (S.selesai && i === t.betul ? " pilih" : "");
+      b.textContent = p; b.disabled = S.selesai;
+      b.onclick = () => { if (i !== t.betul) S.salah.push(i); nilai(i === t.betul); };
+      box.appendChild(b);
+    });
+    k.appendChild(box);
+  } else if (t.jenis === "Kesan") {
+    const box = document.createElement("div");
+    t.ayat.split(" ").forEach((tok, i) => {
+      const b = document.createElement("button");
+      b.className = "tok" + (S.pilih === i ? " pilih" : "");
+      b.textContent = tok; b.disabled = S.selesai;
+      b.onclick = () => { S.pilih = i; paparModal(); };
+      box.appendChild(b);
+    });
+    k.appendChild(box);
+  } else {
+    const jawab = document.createElement("div"); jawab.className = "ruang";
+    S.susun.forEach(idx => {
+      const b = document.createElement("button"); b.className = "tile"; b.textContent = t.tiles[idx]; b.disabled = S.selesai;
+      b.onclick = () => { S.susun = S.susun.filter(x => x !== idx); S.poolIdx.push(idx); paparModal(); };
+      jawab.appendChild(b);
+    });
+    const pool = document.createElement("div"); pool.className = "pool";
+    S.poolIdx.forEach(idx => {
+      const b = document.createElement("button"); b.className = "tile"; b.textContent = t.tiles[idx]; b.disabled = S.selesai;
+      b.onclick = () => { S.poolIdx = S.poolIdx.filter(x => x !== idx); S.susun.push(idx); paparModal(); };
+      pool.appendChild(b);
+    });
+    k.appendChild(jawab); k.appendChild(pool);
+  }
+
+  const m = document.createElement("p"); m.className = "mesej " + (S.mesejJenis || ""); m.textContent = S.mesej; k.appendChild(m);
+  if (S.selesai) { const pen = document.createElement("div"); pen.className = "penjelasan"; pen.textContent = t.penjelasan; k.appendChild(pen); }
+
+  const baris = document.createElement("div"); baris.className = "row";
+  if (!S.selesai && t.jenis !== "Pilih") {
+    const semak = document.createElement("button"); semak.className = "btn"; semak.textContent = "Semak jawapan";
+    semak.onclick = () => t.jenis === "Kesan" ? semakKesan() : semakSusun();
+    baris.appendChild(semak);
+  }
+  if (!S.selesai) {
+    const pb = document.createElement("button"); pb.className = "btn ghost";
+    pb.textContent = S.bantu[S.g] ? "Petunjuk digunakan" : "Petunjuk";
+    pb.disabled = !!S.bantu[S.g];
+    pb.onclick = () => { S.bantu[S.g] = true; S.mesej = "Petunjuk: " + t.petunjuk; S.mesejJenis = ""; paparModal(); };
+    baris.appendChild(pb);
+  } else {
+    const tutup = document.createElement("button"); tutup.className = "btn";
+    tutup.textContent = S.hasilMisi.length === TUGAS.length ? "Lihat laporan" : "Teruskan";
+    tutup.onclick = tutupMisi;
+    baris.appendChild(tutup);
+  }
+  k.appendChild(baris);
+}
+
+function semakKesan() {
+  const t = TUGAS[S.g];
+  if (S.pilih === null) { S.mesej = "Pilih satu perkataan dahulu."; S.mesejJenis = "bad"; paparModal(); return; }
+  nilai(bersih(t.ayat.split(" ")[S.pilih]) === t.salah);
+}
+
+function semakSusun() {
+  const t = TUGAS[S.g];
+  if (S.susun.length < t.tiles.length) { S.mesej = "Gunakan semua perkataan sebelum menyemak."; S.mesejJenis = "bad"; paparModal(); return; }
+  const betul = S.susun.map(i => t.tiles[i]).join(" ") === t.jawapan;
+  if (!betul && S.cubaan === 1) { S.susun = []; S.poolIdx = kocok([...t.tiles.keys()]); }
+  nilai(betul);
+}
+
+function nilai(betul) {
+  const t = TUGAS[S.g];
+  if (betul) {
+    let m = S.cubaan === 1 ? 2 : 1;
+    if (S.bantu[S.g]) m = Math.min(m, 1);
+    S.mesej = S.cubaan === 1 ? "✔ Tepat pada cubaan pertama." : "✔ Tepat pada cubaan kedua.";
+    S.mesejJenis = "ok";
+    tamat(t, m, "Betul");
+  } else if (S.cubaan === 1) {
+    S.cubaan = 2;
+    if (t.jenis === "Kesan") S.pilih = null;
+    S.mesej = "Belum tepat. Cuba sekali lagi."; S.mesejJenis = "bad";
+    paparModal();
+  } else {
+    const jawapanBetul = t.jenis === "Pilih" ? t.pilihan[t.betul] : t.jenis === "Kesan" ? t.betulkan : t.jawapan;
+    S.mesej = "Jawapan betul: " + jawapanBetul; S.mesejJenis = "bad";
+    tamat(t, 0, "Dibetulkan");
+  }
+}
+
+function tamat(t, m, status) {
+  S.selesai = true;
+  S.hasilMisi.push({ no: t.no, sp: t.sp, jenis: t.jenis, kemahiran: t.tag, cubaan: S.cubaan,
+    petunjuk: !!S.bantu[S.g], masa_saat: Math.round((Date.now() - S.masaMisi) / 1000), mata: m, status, pintu: S.g });
+  S.pintu[S.g].selesai = true;
+  if (m > 0) for (let k = 0; k < 14; k++) S.zarah.push({ x: S.pintu[S.g].x + S.pintu[S.g].w / 2, y: S.pintu[S.g].y + 40, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 3 - 1, r: 2 + Math.random() * 2.5, umur: 0, hayat: 60, warna: ["#fde68a","#86efac","#93c5fd"][k % 3] });
+  paparModal();
+  kemaskiniHud();
+}
+
+function tutupMisi() {
+  $("modal").hidden = true;
+  S.modalAktif = false;
+  S.px = Math.min(S.px, S.pintu[S.g].x - PW - 6);
+  S.kiri = S.kanan = S.lompat = S.bawah = S.tembak = false;
+  if (S.hasilMisi.length === TUGAS.length) selesai();
+}
+
+async function selesai() {
+  const d = bina();
+  dataAkhir = d;
+  cancelAnimationFrame(S.raf); S.raf = null;
+  $("laporan-murid").innerHTML = htmlLaporan(d);
+  tunjuk("s-laporan");
+  $("status-simpan").textContent = "Menyimpan hasil...";
+  await sambung();
+  if (DB && UID) {
+    try { await tanpaMasa(DB.doc("hasil/" + UID).set(d)); $("status-simpan").textContent = "✔ Hasil telah dihantar kepada guru."; return; } catch (e) {}
+  }
+  const local = JSON.parse(localStorage.getItem(KUNCI_LOCAL) || "[]");
+  local.push({ id: "peranti-" + Date.now(), ...d });
+  try { localStorage.setItem(KUNCI_LOCAL, JSON.stringify(local)); } catch (e) {}
+  $("status-simpan").textContent = DB && !UID
+    ? "Belum log masuk ke Claude. Hasil disimpan dalam peranti ini sahaja."
+    : "Hasil belum dapat dihantar kepada pangkalan data. Hasil disimpan dalam peranti ini.";
+}
+
+function bina() {
+  const sp = {};
+  TAHAP_SP.forEach(k => {
+    const item = S.hasilMisi.filter(h => h.sp === k);
+    const mata = item.reduce((a, b) => a + b.mata, 0);
+    sp[k] = { mata, maks: MAKS_SP, status: mata >= LULUS_SP ? "Kuasai" : "Belum kuasai" };
+  });
+  const jumlah = S.hasilMisi.reduce((a, b) => a + b.mata, 0);
+  return { versi: 6, pakaian: { ...PAKAIAN }, nyawa_habis: S.kematian || 0, nama: S.nama, kelas: S.kelas, tarikh: new Date().toISOString(),
+    mata: jumlah, maks: MAKS_JUMLAH, peratus: Math.round(jumlah / MAKS_JUMLAH * 100), tahap: tahapDari(jumlah),
+    masa_jumlah_saat: Math.round((Date.now() - S.mula) / 1000), petunjuk_digunakan: S.bantu.filter(Boolean).length,
+    sp, tugasan: S.hasilMisi.sort((a, b) => a.no - b.no) };
+}
+
+function tindakan(d) {
+  const lines = [];
+  TAHAP_SP.forEach(k => {
+    if (d.sp[k].status === "Belum kuasai") {
+      const tags = d.tugasan.filter(t => t.sp === k && t.mata < 2).map(t => t.kemahiran);
+      lines.push(`SP ${k}: ulang latihan ${tags.length ? "pada " + [...new Set(tags)].join(", ") : "kemahiran ini"} dan semak semula dengan guru.`);
+    }
+  });
+  if (!lines.length) lines.push("Semua SP dikuasai. Sesuai untuk aktiviti pengayaan ayat yang lebih kompleks.");
+  return lines;
+}
+
+function htmlLaporan(d) {
+  const tarikh = new Date(d.tarikh).toLocaleString("ms-MY", { dateStyle: "medium", timeStyle: "short" });
+  const sp = TAHAP_SP.map(k => `<tr><td>${k}</td><td>${d.sp[k].mata}/${d.sp[k].maks}</td><td class="${d.sp[k].status === "Kuasai" ? "ok-t" : "bad-t"}">${d.sp[k].status}</td></tr>`).join("");
+  const rows = d.tugasan.map(t => `<tr><td>${t.no}</td><td>${esc(t.kemahiran)}</td><td>${esc(t.jenis)}</td><td>${t.cubaan}</td><td>${t.petunjuk ? "Ya" : "Tidak"}</td><td>${t.masa_saat}s</td><td>${t.mata}/2</td><td>${esc(t.status)}</td></tr>`).join("");
+  const tind = tindakan(d).map(x => `<li>${esc(x)}</li>`).join("");
+  return `<div class="card">
+    <h2>Laporan Penilaian</h2>
+    <p class="sub">Nama: <b>${esc(d.nama)}</b> · Kelas: ${esc(d.kelas)} · ${esc(tarikh)}</p>
+    <div class="ringkas">
+      <div><span>${d.mata}/${d.maks}</span>jumlah mata</div>
+      <div><span>${d.peratus}%</span>peratus</div>
+      <div><span>${esc(d.tahap)}</span>tahap</div>
+    </div>
+    <h3>Penguasaan mengikut Standard Pembelajaran</h3>
+    <table><tr><th>SP</th><th>Mata</th><th>Status</th></tr>${sp}</table>
+    <h3>Rekod setiap tugasan</h3>
+    <table><tr><th>No</th><th>Kemahiran</th><th>Jenis</th><th>Cubaan</th><th>Petunjuk</th><th>Masa</th><th>Mata</th><th>Status</th></tr>${rows}</table>
+    <h3>Tindakan susulan</h3>
+    <ul>${tind}</ul>
+    <p class="sub">Masa keseluruhan: ${Math.max(1, Math.round(d.masa_jumlah_saat / 60))} minit. Nyawa habis: ${d.nyawa_habis || 0} kali. Petunjuk digunakan: ${d.petunjuk_digunakan} daripada 10.</p>
+  </div>`;
+}
+
+// ---------- Guru ----------
+async function bukaGuru() {
+  tunjuk("s-guru");
+  $("laporan-guru").innerHTML = "";
+  $("guru-info").textContent = "Memuatkan rekod...";
+  await sambung();
+  let senarai = [];
+  if (DB) {
+    try {
+      const snap = await tanpaMasa(DB.collection("hasil").get());
+      senarai = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+      $("guru-info").textContent = `${senarai.filter(r => r.versi >= 3).length} rekod dimuat daripada pangkalan data.`;
+    } catch (e) {
+      $("guru-info").textContent = "Halaman ini hanya boleh dilihat sepenuhnya oleh pemilik. Rekod dalam peranti ini dipaparkan.";
+    }
+  } else {
+    $("guru-info").textContent = "Belum log masuk. Hanya rekod dalam peranti ini dipaparkan.";
+  }
+  const local = JSON.parse(localStorage.getItem(KUNCI_LOCAL) || "[]");
+  senarai = senarai.concat(local).filter(r => r.versi >= 3);
+  senarai.sort((a, b) => (b.tarikh || "").localeCompare(a.tarikh || ""));
+  rekodGuru = senarai;
+  const kelasSet = [...new Set(senarai.map(s => s.kelas).filter(Boolean))].sort();
+  $("tapis-kelas").innerHTML = `<option value="">Semua kelas</option>` + kelasSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  paparSenarai();
+}
+
+function paparSenarai() {
+  const tapis = $("tapis-kelas").value;
+  const senarai = rekodGuru.filter(r => !tapis || r.kelas === tapis);
+  $("senarai-murid").innerHTML = senarai.length
+    ? senarai.map(r => {
+        const i = rekodGuru.indexOf(r);
+        const tarikh = new Date(r.tarikh).toLocaleDateString("ms-MY");
+        return `<li><button data-i="${i}">${esc(r.nama)} · ${esc(r.kelas)} · ${r.mata}/${r.maks} (${esc(r.tahap)}) · 5.1.3: ${esc(r.sp["5.1.3"].status)} · 5.1.4: ${esc(r.sp["5.1.4"].status)} · ${esc(tarikh)}</button></li>`;
+      }).join("")
+    : "<li class='sub' style='padding:9px 3px'>Tiada rekod penilaian lagi.</li>";
+  $("laporan-guru").innerHTML = "";
+}
+
+// ---------- Input ----------
+function masukDunia() {
+  const nama = $("nama").value.trim(), kelas = $("kelas").value.trim();
+  if (!nama || !kelas) { $("ralat").textContent = "Sila isi nama dan kelas."; return; }
+  $("ralat").textContent = "";
+  S = { nama, kelas, hasilMisi: [], bantu: [], modalAktif: false, raf: null, tkiri: false, tkanan: false, tbawah: false, tlompat: false, ttembak: false };
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  sambung();
+  tunjuk("s-dunia");
+  mulaDunia();
+}
+
+
+
+function ikatButang(id, mula, henti) {
+  const b = $(id);
+  b.setAttribute("tabindex", "-1");
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.blur(); mula(); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => b.addEventListener(ev, henti));
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  b.addEventListener("selectstart", e => e.preventDefault());
+}
+ikatButang("k-kiri", () => S.tkiri = true, () => S.tkiri = false);
+ikatButang("k-kanan", () => S.tkanan = true, () => S.tkanan = false);
+ikatButang("k-bawah", () => S.tbawah = true, () => S.tbawah = false);
+ikatButang("k-lompat", () => S.tlompat = true, () => S.tlompat = false);
+ikatButang("k-api", () => S.ttembak = true, () => S.ttembak = false);
+
+$("btn-mula").onclick = masukDunia;
+$("btn-semula").onclick = () => tunjuk("s-mula");
+$("btn-guru").onclick = bukaGuru;
+$("btn-tutup-guru").onclick = () => tunjuk("s-mula");
+$("tapis-kelas").onchange = paparSenarai;
+$("senarai-murid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  $("laporan-guru").innerHTML = htmlLaporan(rekodGuru[+b.dataset.i]);
+  $("laporan-guru").scrollIntoView({ behavior: "smooth" });
+});
+</script>
+</body>
+</html>
